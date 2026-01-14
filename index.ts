@@ -269,11 +269,77 @@ const intervalsToString = (): string => {
   let result = `${n}\n`;
   result += intervals
     .map(
-      (interval) =>
-        `${Math.round(interval.left)}, ${Math.round(interval.right)}`
+      (interval) => `${Math.round(interval.left)} ${Math.round(interval.right)}`
     )
     .join("\n");
   return result;
+};
+
+// 文字列から区間を生成
+const parseIntervalsFromString = (text: string): boolean => {
+  try {
+    const lines = text
+      .trim()
+      .split("\n")
+      .filter((line) => line.trim() !== "");
+    if (lines.length === 0) {
+      return false;
+    }
+
+    const firstLine = lines[0];
+    if (!firstLine) {
+      alert("1行目が空です");
+      return false;
+    }
+
+    const n = parseInt(firstLine);
+    if (isNaN(n) || n < 0) {
+      alert("1行目は区間の数（0以上の整数）を指定してください");
+      return false;
+    }
+
+    if (lines.length - 1 !== n) {
+      alert(`区間の数が一致しません（指定: ${n}, 実際: ${lines.length - 1}）`);
+      return false;
+    }
+
+    const newIntervals: Interval[] = [];
+    for (let i = 1; i <= n; i++) {
+      const line = lines[i];
+      if (!line) continue;
+
+      const parts = line.split(/\s+/).filter((s) => s.trim() !== "");
+      if (parts.length !== 2) {
+        alert(`${i}行目の形式が不正です: "${line}"`);
+        return false;
+      }
+
+      const leftStr = parts[0];
+      const rightStr = parts[1];
+
+      if (!leftStr || !rightStr) {
+        alert(`${i}行目の値が不正です: "${line}"`);
+        return false;
+      }
+
+      const left = parseInt(leftStr);
+      const right = parseInt(rightStr);
+
+      if (isNaN(left) || isNaN(right)) {
+        alert(`${i}行目の数値が不正です: "${line}"`);
+        return false;
+      }
+
+      newIntervals.push({ id: nextId++, left, right });
+    }
+
+    // 成功したら既存の区間を置き換え
+    intervals = newIntervals;
+    return true;
+  } catch (error) {
+    alert("パースエラーが発生しました");
+    return false;
+  }
 };
 
 // Canvas描画関連
@@ -544,6 +610,9 @@ const initUI = (): void => {
   const generateIntervalButton = document.getElementById(
     "generateIntervalButton"
   ) as HTMLButtonElement;
+  const applyIntervalButton = document.getElementById(
+    "applyIntervalButton"
+  ) as HTMLButtonElement;
   const intervalOutput = document.getElementById(
     "intervalOutput"
   ) as HTMLTextAreaElement;
@@ -771,6 +840,14 @@ const initUI = (): void => {
   // 区間の文字列表現生成ボタン
   generateIntervalButton.addEventListener("click", () => {
     intervalOutput.value = intervalsToString();
+  });
+
+  // 区間の文字列表現適用ボタン
+  applyIntervalButton.addEventListener("click", () => {
+    if (parseIntervalsFromString(intervalOutput.value)) {
+      updateIntervalList();
+      drawIntervals(canvas);
+    }
   });
 
   // Canvas マウスイベント
