@@ -1,0 +1,16 @@
+{
+  "name": "interval-graph-generator",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun build index.ts --outdir ./docs --target browser && cp index.html docs/index.html && cp styles.css docs/styles.css",
+    "dev": "bun --hot index.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}

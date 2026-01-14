@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>区間グラフジェネレーター</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <h1>区間グラフジェネレーター</h1>
+
+    <div class="container">
+      <div class="panel">
+        <h2>区間の管理</h2>
+
+        <div class="info-box">ℹ️ 端点は整数のみ入力可能です</div>
+
+        <div class="input-group">
+          <label>左端:</label>
+          <input type="number" id="leftInput" value="0" step="1" />
+          <label>右端:</label>
+          <input type="number" id="rightInput" value="5" step="1" />
+          <button id="addButton">区間を追加</button>
+        </div>
+
+        <div class="sort-controls">
+          <label>ソート:</label>
+          <select id="sortType">
+            <option value="none">なし</option>
+            <option value="left">左端でソート</option>
+            <option value="right">右端でソート</option>
+          </select>
+          <button id="sortButton">ソート実行</button>
+        </div>
+
+        <div class="info-box">🎲 ランダム生成</div>
+        <div class="input-group">
+          <label>区間数:</label>
+          <input
+            type="number"
+            id="randomCount"
+            value="5"
+            step="1"
+            min="1"
+            style="width: 80px"
+          />
+          <label>最小点:</label>
+          <input
+            type="number"
+            id="randomMin"
+            value="0"
+            step="1"
+            style="width: 80px"
+          />
+          <label>最大点:</label>
+          <input
+            type="number"
+            id="randomMax"
+            value="20"
+            step="1"
+            style="width: 80px"
+          />
+          <button id="randomButton">ランダム生成</button>
+        </div>
+
+        <div class="interval-list" id="intervalList"></div>
+
+        <div class="info-box">
+          💡 Canvas操作: 端点をドラッグして編集 / Shift+クリックで区間をスワップ
+        </div>
+
+        <div id="canvas-container">
+          <canvas id="intervalCanvas" width="600" height="400"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>区間グラフの辺リスト</h2>
+        <div class="output-section">
+          <button id="generateButton">辺リストを生成</button>
+          <textarea
+            id="edgeListOutput"
+            readonly
+            placeholder="辺リストがここに表示されます（競技プログラミング形式）"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <script src="index.js"></script>
+  </body>
+</html>
