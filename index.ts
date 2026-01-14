@@ -80,12 +80,76 @@ const generateEdgeList = (): Edge[] => {
 };
 
 // 区間をソート
-const sortIntervals = (sortBy: "left" | "right"): void => {
+const sortIntervals = (sortBy: "left" | "right", ascending: boolean): void => {
   if (sortBy === "left") {
-    intervals.sort((a, b) => a.left - b.left);
+    intervals.sort((a, b) => (ascending ? a.left - b.left : b.left - a.left));
   } else {
-    intervals.sort((a, b) => a.right - b.right);
+    intervals.sort((a, b) =>
+      ascending ? a.right - b.right : b.right - a.right
+    );
   }
+};
+
+// 区間aが区間bを完全に包含するかチェック（同じ区間も包含とみなす）
+const intervalContains = (a: Interval, b: Interval): boolean => {
+  return a.left <= b.left && b.right <= a.right;
+};
+
+// 極大区間だけを残す（完全に包含された区間を削除）
+const keepMaximalIntervals = (): void => {
+  const maximalIntervals: Interval[] = [];
+
+  for (const interval of intervals) {
+    let isMaximal = true;
+    // 他の区間に完全に包含されているかチェック
+    for (const other of intervals) {
+      if (interval.id !== other.id) {
+        // 完全に同じ区間の場合はIDが小さい方を残す
+        if (
+          interval.left === other.left &&
+          interval.right === other.right &&
+          interval.id > other.id
+        ) {
+          isMaximal = false;
+          break;
+        }
+        // 真に包含されている場合
+        if (
+          intervalContains(other, interval) &&
+          !(interval.left === other.left && interval.right === other.right)
+        ) {
+          isMaximal = false;
+          break;
+        }
+      }
+    }
+    if (isMaximal) {
+      maximalIntervals.push(interval);
+    }
+  }
+
+  intervals = maximalIntervals;
+};
+
+// 孤立した区間を削除（どの区間とも交わっていない区間を削除）
+const removeIsolatedIntervals = (): void => {
+  const connectedIntervals: Interval[] = [];
+
+  for (const interval of intervals) {
+    let hasIntersection = false;
+    // 他の区間と交わっているかチェック
+    for (const other of intervals) {
+      if (interval.id !== other.id && intervalsIntersect(interval, other)) {
+        hasIntersection = true;
+        break;
+      }
+    }
+    if (hasIntersection) {
+      connectedIntervals.push(interval);
+    }
+  }
+
+  intervals = connectedIntervals;
 };
 
 // 2つの区間をスワップ
@@ -125,7 +189,8 @@ const moveIntervalDown = (index: number): void => {
 const generateRandomIntervals = (
   count: number,
   minPoint: number,
-  maxPoint: number
+  maxPoint: number,
+  allowContainment: boolean
 ): void => {
   if (count <= 0 || minPoint >= maxPoint) {
     return;
@@ -133,21 +198,54 @@ const generateRandomIntervals = (
 
   // 既存の区間に追加（クリアしない）
   for (let i = 0; i < count; i++) {
-    // ランダムに2つの点を選び、小さい方を左端、大きい方を右端に
-    const point1 =
-      Math.floor(Math.random() * (maxPoint - minPoint + 1)) + minPoint;
-    const point2 =
-      Math.floor(Math.random() * (maxPoint - minPoint + 1)) + minPoint;
+    let left: number, right: number;
+    let attempts = 0;
+    const maxAttempts = 100; // 無限ループ防止
 
-    const left = Math.min(point1, point2);
-    const right = Math.max(point1, point2);
+    do {
+      // ランダムに2つの点を選び、小さい方を左端、大きい方を右端に
+      const point1 =
+        Math.floor(Math.random() * (maxPoint - minPoint + 1)) + minPoint;
+      const point2 =
+        Math.floor(Math.random() * (maxPoint - minPoint + 1)) + minPoint;
 
-    // 左端と右端が同じ場合は右端を+1
-    if (left === right) {
-      addInterval(left, Math.min(right + 1, maxPoint));
-    } else {
-      addInterval(left, right);
-    }
+      left = Math.min(point1, point2);
+      right = Math.max(point1, point2);
+
+      // 左端と右端が同じ場合は右端を+1
+      if (left === right) {
+        right = Math.min(right + 1, maxPoint);
+      }
+
+      attempts++;
+      if (attempts >= maxAttempts) {
+        break; // 試行回数超過で追加
+      }
+
+      // 包含を許さない場合、既存の区間との包含関係をチェック
+      if (!allowContainment) {
+        const newInterval: Interval = { id: -1, left, right };
+        let hasContainment = false;
+
+        for (const existing of intervals) {
+          if (
+            intervalContains(existing, newInterval) ||
+            intervalContains(newInterval, existing)
+          ) {
+            hasContainment = true;
+            break;
+          }
+        }
+
+        if (!hasContainment) {
+          break; // 包含関係がないのでOK
+        }
+      } else {
+        break; // 包含を許すので無条件OK
+      }
+    } while (true);
+
+    addInterval(left, right);
   }
 };
 
@@ -162,6 +260,19 @@ const edgeListToString = (edges: Edge[]): string => {
 
   let result = `${n} ${m}\n`;
   result += edges.map((e) => `${e.from} ${e.to}`).join("\n");
+  return result;
+};
+
+// 区間を文字列に変換
+const intervalsToString = (): string => {
+  const n = intervals.length;
+  let result = `${n}\n`;
+  result += intervals
+    .map(
+      (interval) =>
+        `${Math.round(interval.left)}, ${Math.round(interval.right)}`
+    )
+    .join("\n");
   return result;
 };
 
@@ -412,13 +523,29 @@ const initUI = (): void => {
   const intervalList = document.getElementById(
     "intervalList"
   ) as HTMLDivElement;
-  const sortType = document.getElementById("sortType") as HTMLSelectElement;
-  const sortButton = document.getElementById("sortButton") as HTMLButtonElement;
+  const sortRightAscButton = document.getElementById(
+    "sortRightAscButton"
+  ) as HTMLButtonElement;
+  const sortRightDescButton = document.getElementById(
+    "sortRightDescButton"
+  ) as HTMLButtonElement;
+  const sortLeftAscButton = document.getElementById(
+    "sortLeftAscButton"
+  ) as HTMLButtonElement;
+  const sortLeftDescButton = document.getElementById(
+    "sortLeftDescButton"
+  ) as HTMLButtonElement;
   const generateButton = document.getElementById(
     "generateButton"
   ) as HTMLButtonElement;
   const edgeListOutput = document.getElementById(
     "edgeListOutput"
+  ) as HTMLTextAreaElement;
+  const generateIntervalButton = document.getElementById(
+    "generateIntervalButton"
+  ) as HTMLButtonElement;
+  const intervalOutput = document.getElementById(
+    "intervalOutput"
   ) as HTMLTextAreaElement;
   const canvas = document.getElementById("intervalCanvas") as HTMLCanvasElement;
 
@@ -434,6 +561,15 @@ const initUI = (): void => {
   ) as HTMLInputElement;
   const randomButton = document.getElementById(
     "randomButton"
+  ) as HTMLButtonElement;
+  const allowContainmentCheckbox = document.getElementById(
+    "allowContainment"
+  ) as HTMLInputElement;
+  const maximalButton = document.getElementById(
+    "maximalButton"
+  ) as HTMLButtonElement;
+  const removeIsolatedButton = document.getElementById(
+    "removeIsolatedButton"
   ) as HTMLButtonElement;
 
   // 区間リストのUI更新
@@ -557,15 +693,32 @@ const initUI = (): void => {
     drawIntervals(canvas);
   });
 
-  // ソートボタン
-  sortButton.addEventListener("click", () => {
-    const sortValue = sortType.value;
+  // 右端昇順ソートボタン
+  sortRightAscButton.addEventListener("click", () => {
+    sortIntervals("right", true);
+    updateIntervalList();
+    drawIntervals(canvas);
+  });
 
-    if (sortValue === "left" || sortValue === "right") {
-      sortIntervals(sortValue);
-      updateIntervalList();
-      drawIntervals(canvas);
-    }
+  // 右端降順ソートボタン
+  sortRightDescButton.addEventListener("click", () => {
+    sortIntervals("right", false);
+    updateIntervalList();
+    drawIntervals(canvas);
+  });
+
+  // 左端昇順ソートボタン
+  sortLeftAscButton.addEventListener("click", () => {
+    sortIntervals("left", true);
+    updateIntervalList();
+    drawIntervals(canvas);
+  });
+
+  // 左端降順ソートボタン
+  sortLeftDescButton.addEventListener("click", () => {
+    sortIntervals("left", false);
+    updateIntervalList();
+    drawIntervals(canvas);
   });
 
   // ランダム生成ボタン
@@ -573,6 +726,7 @@ const initUI = (): void => {
     const count = parseInt(randomCountInput.value);
     const minPoint = parseInt(randomMinInput.value);
     const maxPoint = parseInt(randomMaxInput.value);
+    const allowContainment = allowContainmentCheckbox.checked;
 
     if (isNaN(count) || isNaN(minPoint) || isNaN(maxPoint)) {
       alert("有効な数値を入力してください");
@@ -589,7 +743,21 @@ const initUI = (): void => {
       return;
     }
 
-    generateRandomIntervals(count, minPoint, maxPoint);
+    generateRandomIntervals(count, minPoint, maxPoint, allowContainment);
+    updateIntervalList();
+    drawIntervals(canvas);
+  });
+
+  // 極大区間抽出ボタン
+  maximalButton.addEventListener("click", () => {
+    keepMaximalIntervals();
+    updateIntervalList();
+    drawIntervals(canvas);
+  });
+
+  // 孤立した区間を削除ボタン
+  removeIsolatedButton.addEventListener("click", () => {
+    removeIsolatedIntervals();
     updateIntervalList();
     drawIntervals(canvas);
   });
@@ -598,6 +766,11 @@ const initUI = (): void => {
   generateButton.addEventListener("click", () => {
     const edges = generateEdgeList();
     edgeListOutput.value = edgeListToString(edges);
+  });
+
+  // 区間の文字列表現生成ボタン
+  generateIntervalButton.addEventListener("click", () => {
+    intervalOutput.value = intervalsToString();
   });
 
   // Canvas マウスイベント

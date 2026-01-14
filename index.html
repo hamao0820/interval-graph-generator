@@ -13,69 +13,64 @@
       <div class="panel left-panel">
         <h2>区間の管理</h2>
 
-        <div class="info-box">ℹ️ 端点は整数のみ入力可能です</div>
-
-        <div class="input-group">
+        <div class="control-row">
           <label>左端:</label>
           <input type="number" id="leftInput" value="0" step="1" />
           <label>右端:</label>
           <input type="number" id="rightInput" value="5" step="1" />
-          <button id="addButton">区間を追加</button>
+          <button id="addButton">追加</button>
         </div>
 
-        <div class="sort-controls">
-          <label>ソート:</label>
-          <select id="sortType">
-            <option value="none">なし</option>
-            <option value="left">左端でソート</option>
-            <option value="right">右端でソート</option>
-          </select>
-          <button id="sortButton">ソート実行</button>
-        </div>
-
-        <div class="info-box">🎲 ランダム生成</div>
-        <div class="input-group">
-          <label>区間数:</label>
-          <input
-            type="number"
-            id="randomCount"
-            value="5"
-            step="1"
-            min="1"
-            style="width: 80px"
-          />
-          <label>最小点:</label>
-          <input
-            type="number"
-            id="randomMin"
-            value="0"
-            step="1"
-            style="width: 80px"
-          />
-          <label>最大点:</label>
-          <input
-            type="number"
-            id="randomMax"
-            value="20"
-            step="1"
-            style="width: 80px"
-          />
+        <div class="control-row">
+          <label>個数:</label>
+          <input type="number" id="randomCount" value="5" step="1" min="1" />
+          <label>最小:</label>
+          <input type="number" id="randomMin" value="0" step="1" />
+          <label>最大:</label>
+          <input type="number" id="randomMax" value="20" step="1" />
+          <label
+            ><input type="checkbox" id="allowContainment" checked />
+            包含可</label
+          >
           <button id="randomButton">ランダム生成</button>
+        </div>
+
+        <div class="control-row">
+          <button id="sortRightAscButton">右端↑</button>
+          <button id="sortRightDescButton">右端↓</button>
+          <button id="sortLeftAscButton">左端↑</button>
+          <button id="sortLeftDescButton">左端↓</button>
+          <button id="maximalButton">極大のみ</button>
+          <button id="removeIsolatedButton">孤立削除</button>
         </div>
 
         <div class="interval-list" id="intervalList"></div>
       </div>
 
       <div class="right-section">
-        <div class="panel edge-panel">
-          <h2>区間グラフの辺リスト</h2>
-          <div class="output-section">
-            <button id="generateButton">辺リストを生成</button>
-            <textarea
-              id="edgeListOutput"
-              readonly
-              placeholder="辺リストがここに表示されます（競技プログラミング形式）"
-            ></textarea>
+        <div class="output-panels">
+          <div class="panel edge-panel">
+            <h2>区間グラフの辺リスト</h2>
+            <div class="output-section">
+              <button id="generateButton">生成</button>
+              <textarea
+                id="edgeListOutput"
+                readonly
+                placeholder="辺リストがここに表示されます（競技プログラミング形式）"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="panel interval-output-panel">
+            <h2>区間の文字列表現</h2>
+            <div class="output-section">
+              <button id="generateIntervalButton">生成</button>
+              <textarea
+                id="intervalOutput"
+                readonly
+                placeholder="区間の文字列表現がここに表示されます"
+              ></textarea>
+            </div>
           </div>
         </div>
 
