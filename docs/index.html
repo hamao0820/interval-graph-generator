@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>区間グラフジェネレーター</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <h1>区間グラフジェネレーター</h1>
+
+    <div class="container">
+      <div class="panel left-panel">
+        <h2>区間の管理</h2>
+
+        <div class="control-row">
+          <label>左端:</label>
+          <input type="number" id="leftInput" value="0" step="1" />
+          <label>右端:</label>
+          <input type="number" id="rightInput" value="5" step="1" />
+          <button id="addButton">追加</button>
+        </div>
+
+        <div class="control-row">
+          <label>個数:</label>
+          <input type="number" id="randomCount" value="5" step="1" min="1" />
+          <label>最小:</label>
+          <input type="number" id="randomMin" value="0" step="1" />
+          <label>最大:</label>
+          <input type="number" id="randomMax" value="20" step="1" />
+          <label
+            ><input type="checkbox" id="allowContainment" checked />
+            包含可</label
+          >
+          <button id="randomButton">ランダム生成</button>
+        </div>
+
+        <div class="control-row">
+          <button id="sortRightAscButton">右端↑</button>
+          <button id="sortRightDescButton">右端↓</button>
+          <button id="sortLeftAscButton">左端↑</button>
+          <button id="sortLeftDescButton">左端↓</button>
+          <button id="maximalButton">極大のみ</button>
+          <button id="removeIsolatedButton">孤立削除</button>
+        </div>
+
+        <div class="interval-list" id="intervalList"></div>
+      </div>
+
+      <div class="right-section">
+        <div class="output-panels">
+          <div class="panel edge-panel">
+            <h2>区間グラフの辺リスト</h2>
+            <div class="output-section">
+              <button id="generateButton">生成</button>
+              <textarea
+                id="edgeListOutput"
+                readonly
+                placeholder="辺リストがここに表示されます"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="panel interval-output-panel">
+            <h2>区間の文字列表現</h2>
+            <div class="output-section">
+              <button id="generateIntervalButton">生成</button>
+              <button id="applyIntervalButton">適用</button>
+              <textarea
+                id="intervalOutput"
+                placeholder="区間の文字列表現がここに表示されます"
+                placeholder="区間の文字列表現がここに表示されます"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel canvas-panel">
+          <div class="info-box">
+            💡 Canvas操作: 端点をドラッグして編集 /
+            Shift+クリックで区間をスワップ
+          </div>
+
+          <div id="canvas-container">
+            <canvas id="intervalCanvas" width="600" height="400"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="index.js"></script>
+  </body>
+</html>
