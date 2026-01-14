@@ -10,7 +10,7 @@
     <h1>区間グラフジェネレーター</h1>
 
     <div class="container">
-      <div class="panel">
+      <div class="panel left-panel">
         <h2>区間の管理</h2>
 
         <div class="info-box">ℹ️ 端点は整数のみ入力可能です</div>
@@ -64,25 +64,30 @@
         </div>
 
         <div class="interval-list" id="intervalList"></div>
-
-        <div class="info-box">
-          💡 Canvas操作: 端点をドラッグして編集 / Shift+クリックで区間をスワップ
-        </div>
-
-        <div id="canvas-container">
-          <canvas id="intervalCanvas" width="600" height="400"></canvas>
-        </div>
       </div>
 
-      <div class="panel">
-        <h2>区間グラフの辺リスト</h2>
-        <div class="output-section">
-          <button id="generateButton">辺リストを生成</button>
-          <textarea
-            id="edgeListOutput"
-            readonly
-            placeholder="辺リストがここに表示されます（競技プログラミング形式）"
-          ></textarea>
+      <div class="right-section">
+        <div class="panel edge-panel">
+          <h2>区間グラフの辺リスト</h2>
+          <div class="output-section">
+            <button id="generateButton">辺リストを生成</button>
+            <textarea
+              id="edgeListOutput"
+              readonly
+              placeholder="辺リストがここに表示されます（競技プログラミング形式）"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="panel canvas-panel">
+          <div class="info-box">
+            💡 Canvas操作: 端点をドラッグして編集 /
+            Shift+クリックで区間をスワップ
+          </div>
+
+          <div id="canvas-container">
+            <canvas id="intervalCanvas" width="600" height="400"></canvas>
+          </div>
         </div>
       </div>
     </div>
