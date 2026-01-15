@@ -395,6 +395,7 @@ var initUI = () => {
   const generateIntervalButton = document.getElementById("generateIntervalButton");
   const applyIntervalButton = document.getElementById("applyIntervalButton");
   const intervalOutput = document.getElementById("intervalOutput");
+  const clearAllButton = document.getElementById("clearAllButton");
   const canvas = document.getElementById("intervalCanvas");
   const randomCountInput = document.getElementById("randomCount");
   const randomMinInput = document.getElementById("randomMin");
@@ -545,6 +546,11 @@ var initUI = () => {
   });
   removeIsolatedButton.addEventListener("click", () => {
     removeIsolatedIntervals();
+    updateIntervalList();
+    drawIntervals(canvas);
+  });
+  clearAllButton.addEventListener("click", () => {
+    intervals = [];
     updateIntervalList();
     drawIntervals(canvas);
   });

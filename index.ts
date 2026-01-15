@@ -616,6 +616,9 @@ const initUI = (): void => {
   const intervalOutput = document.getElementById(
     "intervalOutput"
   ) as HTMLTextAreaElement;
+  const clearAllButton = document.getElementById(
+    "clearAllButton"
+  ) as HTMLButtonElement;
   const canvas = document.getElementById("intervalCanvas") as HTMLCanvasElement;
 
   // ランダム生成用の要素
@@ -827,6 +830,13 @@ const initUI = (): void => {
   // 孤立した区間を削除ボタン
   removeIsolatedButton.addEventListener("click", () => {
     removeIsolatedIntervals();
+    updateIntervalList();
+    drawIntervals(canvas);
+  });
+
+  // 全削除ボタン
+  clearAllButton.addEventListener("click", () => {
+    intervals = [];
     updateIntervalList();
     drawIntervals(canvas);
   });
